@@ -27,20 +27,20 @@ Panduan singkat bagi orang yang merawat IR Lab setelah deploy. Langkah pemasanga
 
 ## 3. Gejala dan tindakan
 
-| Gejala                                                   | Kemungkinan penyebab                                                 | Tindakan                                                                         |
-| -------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Ekspor Excel/ZIP tertahan di "Antre"                     | Worker antrean mati                                                  | `supervisorctl restart ir-lab-worker`                                            |
-| Email (OTP, password sementara, notifikasi) tidak masuk  | Worker mati, SMTP salah, atau saklar email mati                      | Cek worker; cek `MAIL_*` di `.env`; Admin › Pengaturan Sistem › Notifikasi Email |
-| Sesi kelas tidak mulai/berhenti, Pre-Test tidak terbuka  | Cron tidak jalan                                                     | Cek crontab user web server; `php artisan schedule:run` manual                   |
-| Semua pengguna terbaca satu IP, login terkunci bersamaan | `TRUSTED_PROXIES` belum diisi di belakang proxy                      | Isi `TRUSTED_PROXIES`, lalu `php artisan config:cache`                           |
-| Setelah logout, tombol Back menampilkan halaman lama     | `INERTIA_ENCRYPT_HISTORY` tidak aktif atau situs tidak memakai HTTPS | Pastikan `INERTIA_ENCRYPT_HISTORY=true` dan HTTPS aktif                          |
-| Semua Admin terkunci                                     | Akun terkunci atau pemegang akun pergi                               | `php artisan lab:recover-admin <email>` ([08 bagian 8](08-deployment.md))        |
-| Halaman galat 500                                        | Lihat `storage/logs/laravel.log`                                     | Perbaiki penyebab; jangan menyalakan `APP_DEBUG=true` di produksi                |
-| Unggahan gagal                                           | Batas ukuran PHP/Nginx di bawah 25 MB                                | [08 bagian 1](08-deployment.md)                                                  |
+| Gejala                                                   | Kemungkinan penyebab                                                 | Tindakan                                                                                                     |
+| -------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Ekspor Excel/ZIP tertahan di "Antre"                     | Worker antrean mati                                                  | `supervisorctl restart ir-lab-worker`                                                                        |
+| Email (OTP, password sementara, notifikasi) tidak masuk  | Worker mati, kredensial Graph salah/kedaluwarsa, atau saklar mati    | Cek worker; cek `GRAPH_*` di `.env` dan galat di `laravel.log`; Admin › Pengaturan Sistem › Notifikasi Email |
+| Sesi kelas tidak mulai/berhenti, Pre-Test tidak terbuka  | Cron tidak jalan                                                     | Cek crontab user web server; `php artisan schedule:run` manual                                               |
+| Semua pengguna terbaca satu IP, login terkunci bersamaan | `TRUSTED_PROXIES` belum diisi di belakang proxy                      | Isi `TRUSTED_PROXIES`, lalu `php artisan config:cache`                                                       |
+| Setelah logout, tombol Back menampilkan halaman lama     | `INERTIA_ENCRYPT_HISTORY` tidak aktif atau situs tidak memakai HTTPS | Pastikan `INERTIA_ENCRYPT_HISTORY=true` dan HTTPS aktif                                                      |
+| Semua Admin terkunci                                     | Akun terkunci atau pemegang akun pergi                               | `php artisan lab:recover-admin <email>` ([08 bagian 8](08-deployment.md))                                    |
+| Halaman galat 500                                        | Lihat `storage/logs/laravel.log`                                     | Perbaiki penyebab; jangan menyalakan `APP_DEBUG=true` di produksi                                            |
+| Unggahan gagal                                           | Batas ukuran PHP/Nginx di bawah 25 MB                                | [08 bagian 1](08-deployment.md)                                                                              |
 
 ## 4. Rahasia dan akses
 
-- `.env` produksi: `chmod 600`, jangan masuk git. Isinya kata sandi database, SMTP, `APP_KEY` (jangan diganti setelah ada data: sesi dan data terenkripsi menjadi tidak terbaca).
+- `.env` produksi: `chmod 600`, jangan masuk git. Isinya kata sandi database, `GRAPH_CLIENT_SECRET`, `APP_KEY` (jangan diganti setelah ada data: sesi dan data terenkripsi menjadi tidak terbaca).
 - Akun demo (`@irlab.test`, kata sandi `password`) tidak ada di produksi.
 - Tinjau [10 · Keamanan](10-security.md) bila menambah fitur atau pengelola.
 
@@ -55,7 +55,8 @@ Panduan singkat bagi orang yang merawat IR Lab setelah deploy. Langkah pemasanga
 Perbarui bagian ini setelah dijawab.
 
 - [ ] **`TRUSTED_PROXIES`**: server memakai milik lab dan belum disiapkan. Tentukan saat server siap (kosong bila Nginx menerima koneksi langsung), lalu uji kolom IP di Audit Log.
-- [ ] **SMTP**: diuji langsung dengan akun lab saat kredensial tersedia; tanya pengelola email kampus hanya bila SMTP AUTH ditolak.
+- [ ] **Email**: SMTP kata sandi ditolak (`535 5.7.139`) karena akun kampus memakai MFA. Diputuskan memakai **Microsoft Graph** (`MAIL_MAILER=graph`, OAuth 2.0). Belum teruji dengan kredensial sungguhan; setelah berhasil, centang butir ini. Sebelum produksi: minta pengelola Entra ID membuat **secret baru** (yang lama sempat terbuka) dan memastikan izin Mail.Send sudah di-consent serta dibatasi ke mailbox `lab.ir@`.
+- [ ] **Kedaluwarsa `GRAPH_CLIENT_SECRET`**: tanggal ____ (isi dari Entra ID). Sebelum tanggal itu, minta secret baru, isi di `.env` server, lalu `php artisan config:cache` dan `supervisorctl restart ir-lab-worker`. Bila terlewat, email (OTP, notifikasi) berhenti terkirim.
 - [x] **Skala huruf mutu** (`app/Support/Grading/FinalScore.php`): diputuskan 2026-11-25, skala umum dipakai dan hanya tampil di web (Excel tanpa huruf). Tidak menunggu pihak lain.
 - [ ] **Uji di server**: login, logout, tekan Back lewat HTTPS ([audit 05 W1](audit/05-webapp-testing.md)).
 - [ ] **C4 setelah deploy awal**: hapus dua baris `@rollup/rollup-*` di `optionalDependencies` ([audit 07](audit/07-kode-mati-dan-dependensi.md)).
@@ -64,9 +65,9 @@ Perbarui bagian ini setelah dijawab.
 
 Isi sebelum diserahkan:
 
-| Peran                         | Nama | Kontak |
-| ----------------------------- | ---- | ------ |
-| Penanggung jawab lab          |      |        |
-| Pengelola server/hosting      |      |        |
-| Pengelola email kampus (SMTP) |      |        |
-| Pengembang                    |      |        |
+| Peran                                                      | Nama | Kontak |
+| ---------------------------------------------------------- | ---- | ------ |
+| Penanggung jawab lab                                       |      |        |
+| Pengelola server/hosting                                   |      |        |
+| Pengelola Entra ID / email kampus (App registration Graph) |      |        |
+| Pengembang                                                 |      |        |

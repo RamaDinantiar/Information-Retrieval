@@ -49,6 +49,16 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Microsoft Graph (OAuth 2.0 client credentials): untuk akun Microsoft 365 ber-MFA yang
+        // menolak login SMTP kata sandi. Lihat App\Mail\Transport\GraphTransport.
+        'graph' => [
+            'transport' => 'graph',
+            'tenant_id' => env('GRAPH_TENANT_ID'),
+            'client_id' => env('GRAPH_CLIENT_ID'),
+            'client_secret' => env('GRAPH_CLIENT_SECRET'),
+            'mailbox' => env('GRAPH_MAIL_FROM'),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

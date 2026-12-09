@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Mail\Transport\GraphTransport;
 use App\Models\Setting;
 use App\Support\LiveVersion;
 use App\Support\TrustedProxies;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\LogoutResponse;
@@ -56,6 +58,9 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(['eloquent.saved: *', 'eloquent.deleted: *'], function (): void {
             LiveVersion::bump();
         });
+
+        // MAIL_MAILER=graph: kirim lewat Microsoft Graph (akun kampus ber-MFA tidak bisa login SMTP).
+        Mail::extend('graph', fn (array $config): GraphTransport => GraphTransport::fromConfig($config));
 
         // W1: respons logout membersihkan riwayat terenkripsi Inertia.
         $this->app->singleton(LogoutResponse::class, \App\Http\Responses\LogoutResponse::class);
