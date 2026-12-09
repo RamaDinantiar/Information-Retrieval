@@ -61,7 +61,7 @@ ikut dicatat.
 
 - `.env` dan semua `.env.*` (kecuali template `*.example`) diabaikan git; simpan dengan `chmod 600`.
 - Produksi memakai [`.env.production.example`](../.env.production.example): `APP_DEBUG=false`,
-  `LOG_LEVEL=warning`, SMTP, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`, dan `APP_KEY` baru.
+  `LOG_LEVEL=warning`, email sungguhan (`MAIL_MAILER=graph`), `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`, dan `APP_KEY` baru.
 - Di produksi, **perintah database destruktif diblokir** (`migrate:fresh`, `db:wipe`, …).
 - Seeder demo (akun berkata sandi `password`) dan route `/dev/*` hanya aktif di `APP_ENV=local`.
 - Selama `MAIL_MAILER=log`, kode OTP & password sementara tertulis di `storage/logs/laravel.log`. Kosongkan

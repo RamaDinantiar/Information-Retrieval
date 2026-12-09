@@ -37,13 +37,13 @@ SESSION_SECURE_COOKIE=true  # cookie sesi hanya lewat HTTPS
 
 QUEUE_CONNECTION=database
 
-MAIL_MAILER=smtp            # lokal memakai "log"; produksi harus SMTP sungguhan
-MAIL_HOST=...
-MAIL_PORT=587
-MAIL_USERNAME=...
-MAIL_PASSWORD=...
-MAIL_FROM_ADDRESS=...
+MAIL_MAILER=graph           # lokal memakai "log"; produksi harus email sungguhan
+MAIL_FROM_ADDRESS=lab.ir@itpln.ac.id
 MAIL_FROM_NAME="IR Lab"
+GRAPH_TENANT_ID=...         # dari App registration di Entra ID
+GRAPH_CLIENT_ID=...
+GRAPH_CLIENT_SECRET=...     # kedaluwarsa; catat tanggalnya (docs/12-serah-terima.md)
+GRAPH_MAIL_FROM=lab.ir@itpln.ac.id
 ```
 
 - [ ] Server di belakang reverse proxy, CDN, atau WAF? Isi `TRUSTED_PROXIES` (IP proxy dipisah koma, atau `*`).

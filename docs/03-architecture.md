@@ -26,7 +26,7 @@ flowchart LR
 
     DB[(MySQL 8)]
     FS[(Disk privat<br/>storage/app/private/lab)]
-    MAIL[SMTP<br/>Office 365]
+    MAIL[Microsoft Graph<br/>Office 365]
 
     R -- "request Inertia / form" --> MW --> C
     C --> A --> DB

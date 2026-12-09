@@ -44,7 +44,7 @@ Pengingat dicatat di tabel `reminder_logs`, sehingga tidak terkirim dua kali pad
 - Akun dengan alamat email tidak valid hanya mendapat notifikasi lonceng.
 - **Admin › Pengaturan Sistem › Notifikasi Email** adalah saklar global; matikan sementara bila SMTP bermasalah.
 - Email lain di luar notifikasi: **kode OTP reset password**, **password sementara** akun baru/reset Admin, dan **verifikasi email** registrasi.
-- Email hanya terkirim bila `MAIL_MAILER=smtp` terisi dan **worker antrean berjalan**. Di lokal (`MAIL_MAILER=log`) email ditulis
+- Email hanya terkirim bila `MAIL_MAILER` bukan `log` (produksi: `graph`, lihat `docs/08-deployment.md`) dan **worker antrean berjalan**. Di lokal (`MAIL_MAILER=log`) email ditulis
   ke `storage/logs/laravel.log`.
 
 ## Pengumuman
