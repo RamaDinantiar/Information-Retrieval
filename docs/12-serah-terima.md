@@ -59,6 +59,7 @@ Perbarui bagian ini setelah dijawab.
 - [ ] **Secret baru sebelum produksi**: secret yang dipakai saat uji sempat tampil di WhatsApp dan percakapan pengembangan. Minta pengelola Entra ID membuat secret baru, isi di `.env` server, lalu hapus yang lama.
 - [ ] **Kedaluwarsa `GRAPH_CLIENT_SECRET`**: tanggal ____ (isi dari Entra ID). Sebelum tanggal itu, minta secret baru, isi di `.env` server, lalu `php artisan config:cache` dan `supervisorctl restart ir-lab-worker`. Bila terlewat, email (OTP, notifikasi) berhenti terkirim.
 - [x] **Skala huruf mutu** (`app/Support/Grading/FinalScore.php`): diputuskan 2026-11-25, skala umum dipakai dan hanya tampil di web (Excel tanpa huruf). Tidak menunggu pihak lain.
+- [x] **Data uji lokal**: tidak dihapus. Produksi dimulai dari database kosong (migrasi + `AdminSeeder`), jadi data demo dan data uji tidak pernah terbawa. Syaratnya satu: jangan mengimpor dump atau menyalin `storage/` dari komputer pengembang ([08 bagian 3](08-deployment.md)). Diputuskan 2026-12-10.
 - [ ] **Uji di server**: login, logout, tekan Back lewat HTTPS ([audit 05 W1](audit/05-webapp-testing.md)).
 - [ ] **C4 setelah deploy awal**: hapus dua baris `@rollup/rollup-*` di `optionalDependencies` ([audit 07](audit/07-kode-mati-dan-dependensi.md)).
 

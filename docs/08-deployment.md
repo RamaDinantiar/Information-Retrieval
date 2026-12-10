@@ -88,6 +88,11 @@ Bila memakai `ADMIN_PASSWORD` (min. 12 karakter, huruf besar-kecil & angka), hap
       produksi: seeder demo menolak jalan di luar `APP_ENV=local`/`testing`, dan
       `db:seed` biasa di produksi hanya membuat Admin tetap di atas.
 
+- [ ] Database produksi **dibuat baru** dari migrasi dan `AdminSeeder` di atas. **Jangan mengimpor dump
+      database atau menyalin `storage/` dari komputer pengembang**: isinya data demo dan data uji (akun
+      `@example.*` dan `@irlab.test`, tugas `[DEMO]`, laporan uji). Data itu sengaja dibiarkan di lokal
+      untuk pengembangan dan peragaan, dan tidak perlu dihapus karena tidak pernah masuk ke produksi.
+
 Setelah itu akun lain dibuat/diimpor dari menu Admin › Pengguna.
 
 ## 4. Proses latar belakang (wajib)
