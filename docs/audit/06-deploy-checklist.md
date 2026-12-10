@@ -127,7 +127,7 @@ Urutan: lakukan butir 🖥️ dulu (hanya bisa di server), lalu alur ✅ yang su
 - [ ] 🖥️ Halaman yang tidak ada → halaman 404 ramah, bukan halaman debug
 - [ ] 🖥️ `curl -I https://<domain>/login` memuat `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`. Bila HSTS tidak ada padahal HTTPS aktif, proxy belum dipercaya (`TRUSTED_PROXIES`). _Catatan: alihan tamu dan 404 untuk URL tanpa rute tidak membawa header ini (N13); itu perilaku yang diketahui_
 - [ ] 🖥️ **IP klien (S6):** masuk sebagai Admin, lakukan satu aksi tercatat, buka Audit Log: kolom IP harus IP perangkat Anda, **bukan IP server atau proxy**
-- [ ] 🖥️ **Email nyata:** Admin › Pengguna: buat dua atau tiga akun uji → email password sementara benar-benar masuk (pengiriman bertahap 20 per 30 detik, tunggu sampai sekitar satu menit). Lalu Lupa Password → kode OTP masuk. Hapus atau nonaktifkan akun ujinya
+- [ ] 🖥️ **Email nyata:** Admin › Pengguna: buat dua atau tiga akun uji → email password sementara benar-benar masuk (pengiriman bertahap 10 per 30 detik, tunggu sampai sekitar satu menit). Lalu Lupa Password → kode OTP masuk. Hapus atau nonaktifkan akun ujinya
 - [ ] 🖥️ Tabel `failed_jobs` kosong sesudahnya (`php artisan queue:failed`)
 - [ ] 🖥️ Back setelah logout tidak menampilkan dashboard sebelumnya (hanya bila keputusan 4 diambil; perlu HTTPS)
 - [ ] 🖥️ Backup harian berjalan sekali dan hasilnya terbaca (08 §7)

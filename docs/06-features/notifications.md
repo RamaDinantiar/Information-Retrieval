@@ -40,7 +40,7 @@ Pengingat dicatat di tabel `reminder_logs`, sehingga tidak terkirim dua kali pad
 - **Semua notifikasi lonceng** (tabel di atas) dikirim juga ke email akun, untuk Praktikan, Asisten, dan Admin. Notifikasi lonceng
   tetap tersimpan langsung; salinan email masuk **antrean** (`LabMailNotification`, dicoba ulang 3 kali bila SMTP gagal) sehingga halaman
   tidak menunggu SMTP.
-- Audiens besar (mis. pengumuman global) dikirim bertahap: 20 penerima per 30 detik, agar tidak melewati batas kirim SMTP.
+- Audiens besar (mis. pengumuman global) dikirim bertahap: 10 penerima per 30 detik (20 per menit), agar tidak melewati batas Exchange Online sekitar 30 email per menit per mailbox.
 - Akun dengan alamat email tidak valid hanya mendapat notifikasi lonceng.
 - **Admin › Pengaturan Sistem › Notifikasi Email** adalah saklar global; matikan sementara bila SMTP bermasalah.
 - Email lain di luar notifikasi: **kode OTP reset password**, **password sementara** akun baru/reset Admin, dan **verifikasi email** registrasi.

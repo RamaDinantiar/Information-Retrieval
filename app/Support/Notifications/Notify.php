@@ -17,6 +17,14 @@ use Illuminate\Support\Facades\Notification;
 class Notify
 {
     /**
+     * Exchange Online membatasi satu mailbox sekitar 30 email per menit (Microsoft, "Exchange Online limits").
+     * 10 penerima per 30 detik = 20 per menit, sisakan ruang untuk OTP dan email lain dari mailbox yang sama.
+     */
+    private const MAIL_BATCH_SIZE = 10;
+
+    private const MAIL_BATCH_INTERVAL_SECONDS = 30;
+
+    /**
      * @param  iterable<User>|User|array<int, int>  $users
      */
     public static function send(iterable|User $users, string $kind, string $title, string $body, ?string $url = null, bool $mail = true): void
@@ -33,7 +41,7 @@ class Notify
     }
 
     /**
-     * Email dikirim bertahap (20 penerima per 30 detik) agar tidak melewati batas kirim SMTP.
+     * Email dikirim bertahap (10 penerima per 30 detik) agar tidak melewati batas kirim mailbox pengirim.
      *
      * @param  Collection<int, User>  $recipients
      */
@@ -41,11 +49,11 @@ class Notify
     {
         $deliverable = $recipients->filter(fn (User $u) => filter_var($u->email, FILTER_VALIDATE_EMAIL) !== false)->values();
 
-        foreach ($deliverable->chunk(20) as $index => $chunk) {
+        foreach ($deliverable->chunk(self::MAIL_BATCH_SIZE) as $index => $chunk) {
             $mail = new LabMailNotification($kind, $title, $body, $url);
 
             if ($index > 0) {
-                $mail->delay(now()->addSeconds($index * 30));
+                $mail->delay(now()->addSeconds($index * self::MAIL_BATCH_INTERVAL_SECONDS));
             }
 
             Notification::send($chunk, $mail);

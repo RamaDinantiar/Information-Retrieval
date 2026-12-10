@@ -80,7 +80,7 @@ class EmailNotificationTest extends TestCase
         Notification::assertNotSentTo($user, LabMailNotification::class);
     }
 
-    public function test_large_audiences_are_staggered_in_batches_of_twenty()
+    public function test_large_audiences_are_staggered_in_batches_of_ten_every_thirty_seconds()
     {
         Notification::fake();
         $users = User::factory()->count(45)->create();
@@ -89,14 +89,18 @@ class EmailNotificationTest extends TestCase
 
         $delays = [];
         Notification::assertSentTo($users, LabMailNotification::class, function (LabMailNotification $n) use (&$delays) {
-            $delays[] = $n->delay === null ? 0 : (int) now()->diffInSeconds($n->delay, true);
+            $delays[] = $n->delay === null ? 0 : (int) round(now()->diffInSeconds($n->delay, true));
 
             return true;
         });
 
+        sort($delays);
+
+        // 45 penerima: 10 langsung, lalu 10 per 30 detik (30, 60, 90, 120). Maksimum 20 email per menit.
         $this->assertCount(45, $delays);
-        $this->assertSame(20, count(array_filter($delays, fn ($d) => $d === 0)));
-        $this->assertGreaterThan(0, max($delays));
+        $this->assertSame(10, count(array_filter($delays, fn ($d) => $d === 0)));
+        $this->assertSame(10, count(array_filter($delays, fn ($d) => $d === 30)));
+        $this->assertSame(5, count(array_filter($delays, fn ($d) => $d === 120)));
     }
 
     public function test_a_real_domain_event_sends_the_email_to_the_report_owner()
