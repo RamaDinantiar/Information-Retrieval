@@ -59,6 +59,7 @@ Keputusan lain yang tercatat tetapi **tidak menghalangi**: pelacak galat ekstern
 - [ ] Commit yang dideploy dicatat: `git rev-parse HEAD` → ______ (dipakai untuk rollback; sebaiknya diberi tag, mis. `v1.0.0`)
 - [ ] `composer audit` bersih; `npm audit --omit=dev` = 0
 - [ ] Keputusan 1 dan 2 (bagian 2) sudah terisi
+- [ ] Database produksi dibuat baru (migrasi + `AdminSeeder`); **tidak ada dump database atau folder `storage/` dari lokal** yang diimpor (data demo dan data uji tetap di lokal, 08 §3)
 - [ ] **Cadangan database dan `storage/app/private/`** sudah dibuat dan **uji pulihnya** pernah dicoba (08 §7). Pada server baru yang masih kosong, lewati
 - [ ] Jendela deploy dipilih di luar jam kelas dan tenggat tugas, dan pengguna diberi tahu
 - [ ] Orang yang bisa mengakses server (SSH) dan Admin siaga selama jendela deploy
