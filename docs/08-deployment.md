@@ -16,7 +16,7 @@ sebagai penjelasan untuk server biasa (tanpa Docker); untuk server lab, ikuti ba
 
 - [ ] **MySQL 8** sebagai resource database di Coolify (database `ir_lab`, user khusus). Catat nama host internalnya untuk `DB_HOST`.
 - [ ] **Redis** (boleh yang sudah ada dan dipakai bersama). Aplikasi ini memakai `REDIS_PREFIX=irlab-`, database `0` (sesi) dan `1` (cache). Website lain di Redis yang sama wajib memakai nomor database dan prefix berbeda.
-- [ ] **Aplikasi** dari repo GitHub, Build Pack = **Dockerfile**, port **80**, domain `https://informationretrieval-itpln.site`.
+- [ ] **Aplikasi** dari repo GitHub, Build Pack = **Dockerfile**, port **80**, domain `https://portal.informationretrieval-itpln.site`.
 
 ### Pengaturan aplikasi di Coolify
 
