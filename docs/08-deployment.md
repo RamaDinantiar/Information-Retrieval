@@ -5,6 +5,54 @@
 Urutan langkah memasang IR Lab di server produksi. Centang tiap butir saat dikerjakan.
 Untuk instalasi di komputer sendiri, lihat [07 · Instalasi](07-installation.md).
 
+## 0. Server lab: Docker + Coolify (jalur yang dipakai)
+
+Server lab (Ubuntu, Docker, Coolify, Traefik, Cloudflare Tunnel) **tidak** memakai Nginx/PHP/Supervisor/cron di OS.
+Semuanya ada di dalam satu image ([`Dockerfile`](../Dockerfile), konfigurasi di [`docker/`](../docker/)): PHP-FPM,
+Nginx, queue worker, dan scheduler berjalan bersama di satu container. Bagian 1 sampai 4 di bawah tetap berlaku
+sebagai penjelasan untuk server biasa (tanpa Docker); untuk server lab, ikuti bagian ini.
+
+### Yang disediakan Coolify di luar aplikasi
+
+- [ ] **MySQL 8** sebagai resource database di Coolify (database `ir_lab`, user khusus). Catat nama host internalnya untuk `DB_HOST`.
+- [ ] **Redis** (boleh yang sudah ada dan dipakai bersama). Aplikasi ini memakai `REDIS_PREFIX=irlab-`, database `0` (sesi) dan `1` (cache). Website lain di Redis yang sama wajib memakai nomor database dan prefix berbeda.
+- [ ] **Aplikasi** dari repo GitHub, Build Pack = **Dockerfile**, port **80**, domain `https://informationretrieval-itpln.site`.
+
+### Pengaturan aplikasi di Coolify
+
+- [ ] **Environment Variables**: isi dari [`.env.production.example`](../.env.production.example). `APP_KEY` buat dengan `php artisan key:generate --show` (di laptop atau Terminal Coolify), jangan pakai ulang key lokal. Secret (`DB_PASSWORD`, `REDIS_PASSWORD`, `GRAPH_CLIENT_SECRET`) hanya diketik di dasbor Coolify.
+- [ ] **Persistent Storage** (WAJIB, tanpa ini semua berkas unggahan hilang tiap deploy): volume ke `/var/www/html/storage/app`.
+- [ ] **Health check**: path `/up`, port 80 (image sudah punya `HEALTHCHECK` sendiri).
+- [ ] **Jangan** aktifkan redirect HTTPS di container atau Nginx: HTTPS diurus Cloudflare, dan redirect akan membuat loop.
+- [ ] **Backup terjadwal**: database (fitur backup Coolify ke disk terpisah) dan volume `storage/app`. Cadangan di disk yang sama dengan data tidak menolong.
+
+### Deploy pertama (database kosong)
+
+1. Deploy aplikasi dengan `RUN_MIGRATIONS=false`. Container naik, tetapi halaman belum bisa dipakai karena tabel belum ada.
+2. Terminal Coolify pada container aplikasi: `php artisan migrate --force`, lalu `php artisan db:seed --class=AdminSeeder --force` (kata sandi Admin acak ditampilkan **sekali**, catat).
+3. Untuk deploy berikutnya, `RUN_MIGRATIONS=true` boleh dinyalakan agar migrasi berjalan otomatis; matikan lagi bila ingin mengendalikannya manual.
+
+Jangan impor dump database atau salin folder `storage/` dari komputer pengembangan.
+
+### Traefik dan IP klien (WAJIB diuji)
+
+Rantai: Cloudflare, `cloudflared`, Traefik, aplikasi. `TRUSTED_PROXIES` diisi rentang privat
+(`10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1`) di `.env`. Kode aplikasi tidak diubah.
+
+- [ ] Setelah deploy, login dari satu perangkat lalu buka **Audit Log**: kolom IP harus berisi IP perangkat itu, **bukan** IP internal (`10.x`, `172.x`, `192.168.x`) dan bukan sama untuk semua orang.
+- [ ] Jika IP salah: tambahkan `forwardedHeaders.trustedIPs` pada entrypoint Traefik (konfigurasi proxy Coolify) agar header dari `cloudflared` tidak dibuang, lalu ulangi uji. Cadangan terakhir: aplikasi membaca header `CF-Connecting-IP`.
+- [ ] Gejala yang harus dikenali: semua pengguna terkunci login bersamaan berarti semua terbaca satu IP.
+
+### Sumber daya (server bersama, HDD)
+
+PHP-FPM dibatasi 8 proses (`docker/php-fpm.conf`), queue worker 1 proses, memori PHP 256 MB. Sesi dan cache di Redis
+untuk mengurangi tulis kecil ke HDD; antrean tetap di database. Pantau sisa disk dan RAM selama 2 sampai 4 minggu pertama.
+
+### Email (Microsoft Graph)
+
+Server harus bisa keluar ke `login.microsoftonline.com` dan `graph.microsoft.com` port 443. Uji dari container:
+`php artisan tinker`, kirim satu email ke akun sendiri (lihat [Serah terima](12-serah-terima.md)).
+
 ## 1. Kebutuhan server
 
 - [ ] PHP 8.4+ dengan ekstensi: `pdo_mysql`, `mbstring`, `xml`, `dom`, `fileinfo`, `zip`, `gd`, `intl` (`zip` dan `gd` dipakai ekspor Rekap Jam Ngawas: xlsx dan gambar tanda tangan)

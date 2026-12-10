@@ -2,10 +2,10 @@
 
 Checklist tunggal untuk hari deploy. **Menggantikan** [03-checklist-deploy.md](03-checklist-deploy.md) dan merangkum hasil tahap 01–05. Ia melengkapi, bukan menggantikan, [08 · Deployment](../08-deployment.md): langkah teknis rinci (Supervisor, cron, Nginx, cadangan, akun darurat) tetap ada di 08, dan checklist ini menunjuk ke sana bila perlu.
 
-- **Basis kode:** `main` @ `2aeb973`; CI `tests` hijau pada commit ini (terverifikasi)
+- **Basis kode:** `main`; commit yang dideploy ditentukan saat tag `v1.0.0` dibuat (CI wajib hijau pada commit itu)
 - **Isi rilis:** semua perbaikan audit, 669 test (coverage 91,6%), uji browser tiga peran (05). Kode aplikasi tidak berubah sejak PR #10.
 - **Migrasi:** **tidak ada migrasi baru sejak `23f4848`** (titik `main` sebelum audit; `git diff` pada `database/migrations` kosong, terverifikasi). Server baru menjalankan seluruh 49 migrasi; server yang sudah menjalankan `23f4848` tidak punya migrasi tertunda.
-- **Dependensi:** `composer audit` 0 advisory; `npm audit --omit=dev` 0 (7 kerentanan hanya di alat pengembangan `vite-plus`, lihat bagian 8)
+- **Dependensi:** `composer audit` dan `npm audit --omit=dev` bersih per 2026-12-11 (PR #34). `npm audit` penuh masih menampilkan 7 temuan, semuanya di alat pengembangan `vite-plus` (tidak ikut ke server), lihat bagian 8
 - **Cara membaca penanda:** ✅ **sudah teruji di lokal** (hasil di [05](05-webapp-testing.md)), tetap ulangi di produksi; 🖥️ **hanya bisa diuji di server**; ⚠️ **butuh keputusan Anda**
 
 ## 1. Status ringkas
@@ -33,7 +33,7 @@ Checklist tunggal untuk hari deploy. **Menggantikan** [03-checklist-deploy.md](0
 
     `*` mempercayai semua pengirim header `X-Forwarded-For`, sehingga siapa pun bisa memalsukan IP-nya dan melewati pembatas per IP. Pakai hanya bila server **hanya** bisa dijangkau lewat proxy.
 
-- [ ] ⚠️ **2. Akun SMTP untuk email. Wajib.** `.env.production.example` mengarah ke `smtp.office365.com:587` dengan akun `lab.ir@itpln.ac.id`. Pastikan akun itu boleh mengirim lewat SMTP dengan kata sandi/aplikasi yang Anda miliki (kebijakan Microsoft 365 kampus bisa melarang SMTP AUTH; tanyakan ke pengelola email kampus). Tanpa email, **password sementara dan reset password tidak sampai**, dan Admin tidak bisa membuat akun yang berguna. Mailer `log` menulis OTP dan password sementara ke `laravel.log`, jadi jangan dipakai di produksi.
+- [ ] ⚠️ **2. Email lewat Microsoft Graph. Wajib.** Terselesaikan di sisi aplikasi: SMTP kata sandi ditolak MFA kampus, jadi dipakai Graph (OAuth 2.0), teruji dengan Microsoft sungguhan 2026-12-10 (email uji dan OTP Lupa Password sampai). Sisa sebelum produksi: (a) admin membuat **secret baru** dan menghapus yang lama (secret lama sempat tampil di WhatsApp dan percakapan), (b) tanggal kedaluwarsa secret dicatat di `docs/12-serah-terima.md`, (c) server lab bisa keluar ke `login.microsoftonline.com` dan `graph.microsoft.com` port 443. Mailer `log` menulis OTP dan password sementara ke log, jadi jangan dipakai di produksi.
 
 - [x] ✅ **3. Skala huruf mutu (S9). Diputuskan 2026-11-25.** Lab memakai skala umum di bawah ini untuk tampilan web; ekspor Excel tidak memuat huruf mutu (sudah demikian). Tidak perlu menunggu skala resmi kampus. Sumber di kode: `FinalScore::LETTER_SCALE`, salinan `GRADE_SCALE` di `resources/js/pages/asisten/grades/review.tsx`.
 
@@ -55,7 +55,7 @@ Keputusan lain yang tercatat tetapi **tidak menghalangi**: pelacak galat ekstern
 
 ## 3. Gerbang sebelum deploy
 
-- [ ] CI `tests` hijau untuk **commit yang akan dideploy** (`gh run list --branch main --limit 1`; saat ini `2aeb973` hijau)
+- [ ] CI `tests` hijau untuk **commit yang akan dideploy** (`gh run list --branch main --limit 1`)
 - [ ] Commit yang dideploy dicatat: `git rev-parse HEAD` → ______ (dipakai untuk rollback; sebaiknya diberi tag, mis. `v1.0.0`)
 - [ ] `composer audit` bersih; `npm audit --omit=dev` = 0
 - [ ] Keputusan 1 dan 2 (bagian 2) sudah terisi
@@ -72,7 +72,7 @@ Rincian kebutuhan server: 08 §1. Konfigurasi `.env` disalin dari `.env.producti
 - [ ] `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`, `SESSION_LIFETIME=30`, `INERTIA_ENCRYPT_HISTORY=true` (W1)
 - [ ] `DB_*` memakai user khusus (bukan `root`); `DB_QUEUE_RETRY_AFTER=330` (harus **lebih besar** dari `--timeout` worker 320 dan job rekap 300)
 - [ ] `TRUSTED_PROXIES=` sesuai keputusan 1 (dibaca lewat `config/app.php`, jadi `php artisan config:cache` wajib setelah mengubahnya)
-- [ ] `MAIL_MAILER=smtp` dengan kredensial sungguhan (keputusan 2)
+- [ ] `MAIL_MAILER=graph` dengan `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `GRAPH_MAIL_FROM` (keputusan 2)
 - [ ] `LAB_PROGRAMS_ENABLED=false`
 - [ ] `ADMIN_NAME` dan `ADMIN_EMAIL` terisi (`ADMIN_EMAIL=lab.ir@itpln.ac.id`, akun lab, diputuskan Anda); `ADMIN_PASSWORD` dikosongkan agar dibuat acak
 - [ ] `chmod 600 .env`; `storage/` dan `bootstrap/cache/` dapat ditulis user web server
