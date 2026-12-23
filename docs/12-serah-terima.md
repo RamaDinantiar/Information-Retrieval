@@ -67,9 +67,9 @@ Perbarui bagian ini setelah dijawab.
 
 Isi sebelum diserahkan:
 
-| Peran                                                      | Nama | Kontak |
-| ---------------------------------------------------------- | ---- | ------ |
-| Penanggung jawab lab                                       |      |        |
-| Pengelola server/hosting                                   |      |        |
-| Pengelola Entra ID / email kampus (App registration Graph) |      |        |
-| Pengembang                                                 |      |        |
+| Peran                                                      | Nama                                                   | Kontak            |
+| ---------------------------------------------------------- | ------------------------------------------------------ | ----------------- |
+| Penanggung jawab lab                                       | Dine Tiara Kusuma, S.T., M.Kom., Ph.D. (Kepala Lab IR) | +62 812-1341-9323 |
+| Pengelola server/hosting                                   | Michael Christia Putra                                 | +62 813-3859-9640 |
+| Pengelola Entra ID / email kampus (App registration Graph) | Tim TI / UPT Kampus                                    | Belum Diketahui   |
+| Pengembang                                                 | Rama Dinantiar                                         | +62 878-4944-3535 |
